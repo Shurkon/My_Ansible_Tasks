@@ -1,0 +1,58 @@
+
+# Samba
+
+- name: Install Samba
+  package:
+    name: samba
+    state: present
+
+# Users and groups
+
+- name: Users and groups
+  import_tasks: users.yml
+
+
+# Folder
+
+- file:
+    path: /home/shares
+    state: directory
+    owner: smbuser
+    group: smbgroup
+    mode: '0770'
+
+# Append content to the file
+
+- name: Append content to smb.conf
+  ansible.builtin.blockinfile:
+    path: /etc/samba/smb.conf
+    create: yes
+    insertafter: EOF
+    marker: "# ---- ANSIBLE MANAGED BLOCK {mark} ----"
+    backup: yes
+    block: |
+      [Share]
+        path = /home/shares
+        writable = yes
+        guest ok = no
+        valid users = @smbgroup
+        force group = smbgroup
+        force create mode = 770
+        force directory mode = 770
+        inherit permissions = yes
+
+        
+# smbpasswd
+
+- name: Crear Samba user
+  ansible.builtin.command: smbpasswd -s -a smbuser
+  args:
+    stdin: "{{ smb_password }}\n{{ smb_password }}"
+
+# Restart samba
+
+- name: Restart Samba
+  service:
+    name: smbd
+    state: restarted
+    enabled: true

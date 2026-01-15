@@ -1,0 +1,14 @@
+
+- name: Create group smbgroup
+  ansible.builtin.group:
+    name: smbgroup
+    state: present
+
+- name: Create user smbuser
+  ansible.builtin.user:
+    name: smbuser
+    group: smbgroup
+    password: "{{ user_password }}"
+    shell: /bin/bash
+    state: present
+    create_home: yes
