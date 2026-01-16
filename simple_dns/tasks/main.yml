@@ -1,0 +1,31 @@
+
+- name: disable systemd-resolved
+  service:
+    name: systemd-resolved
+    state: stopped
+    enabled: false
+
+- name: Install Bind9
+  package:
+    name: bind9
+    state: present
+
+- file:
+    path: /etc/bind/zones
+    state: directory
+
+
+- name: Copy the files
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+  loop:
+    - src: named.conf.local
+      dest: /etc/bind/named.conf.local
+    - src: named.conf.options
+      dest: /etc/bind/named.conf.options
+    - src: db.intra.net
+      dest: /etc/bind/zones/db.intra.net
+    - src: 1.168.192.in-addr.arpa
+      dest: /etc/bind/zones/1.168.192.in-addr.arpa
+  notify: Restart bind9
